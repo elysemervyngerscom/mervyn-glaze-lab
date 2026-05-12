@@ -1,0 +1,117 @@
+<!--
+MERVYN GERS GLASS LAB - ADMIN DASHBOARD
+No-code style control panel connected to Supabase
+
+IMPORTANT:
+1. Replace SUPABASE_URL and SUPABASE_ANON_KEY
+2. Replace 'items' with your actual table name if different
+3. Ensure Supabase table exists with at least: id, name, created_at
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+      background: black;
+      color: white;
+      border: none;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Admin Dashboard</h1>
+  <p>No-code control panel connected to Supabase</p>
+
+  <h3>Add New Item</h3>
+  <input id="name" placeholder="Enter item name" />
+  <button onclick="addItem()">Add</button>
+
+  <h3>Items</h3>
+  <div id="items"></div>
+</div>
+
+<script>
+// 1. CONNECT TO SUPABASE
+const supabaseUrl = "YOUR_SUPABASE_URL";
+const supabaseKey = "YOUR_SUPABASE_ANON_KEY";
+const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+// 2. LOAD ITEMS
+async function loadItems() {
+  const { data, error } = await supabase
+    .from('items')
+    .select('*')
+    .order('id', { ascending: false });
+
+  const container = document.getElementById('items');
+  container.innerHTML = '';
+
+  if (error) {
+    container.innerHTML = 'Error loading data';
+    return;
+  }
+
+  data.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <span>${item.name}</span>
+      <button onclick="deleteItem(${item.id})">Delete</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// 3. ADD ITEM
+async function addItem() {
+  const name = document.getElementById('name').value;
+
+  if (!name) return;
+
+  await supabase.from('items').insert([{ name }]);
+
+  document.getElementById('name').value = '';
+  loadItems();
+}
+
+// 4. DELETE ITEM
+async function deleteItem(id) {
+  await supabase.from('items').delete().eq('id', id);
+  loadItems();
+}
+
+// INIT
+loadItems();
+</script>
+
+</body>
+</html>
